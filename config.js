@@ -79,6 +79,7 @@ window.APP_CONFIG = {
   // Poubelles propres à un niveau : REMPLACENT la liste « dechets » pour ce niveau (dans cet ordre).
   // Format : "Magasin|Palier|Niveau": ["Nom de la poubelle", ...]
   dechetsParNiveau: {
+    "Coupole|Provence|Sous-sol 1": ["DIB"],
     "Homme|Homme|Étage 1 SAS · Pilier 815": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "Homme|Homme|Étage 1 SAS · Pilier 803": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "GL5 Gourmet|Gourmet|Étage 5 · Pilier 711": ["Rolls cartons", "DIB", "Papier", "Plastique"],

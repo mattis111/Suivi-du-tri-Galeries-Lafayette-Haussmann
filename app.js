@@ -133,7 +133,7 @@
     ui: store.get("ui", { mag: 0, pal: 0, niv: {} }),
     hist: { period: "", mag: "", pal: "", niv: "", agent: "", statut: "", du: "", au: "", q: "", size: 20, page: 0 },
     sup: { org: "", agent: "", y: new Date().getFullYear(), m: new Date().getMonth() },
-    ana: { mag: 0, pal: 0, niv: 0, dechet: "" },
+    ana: { mag: 0, pal: 0, niv: 0, dechet: "", moment: "" },
     dash: { per: "3m", agent: "", dechet: "" }
   };
   // En ligne : copie locale de l'historique (pour l'affichage hors réseau). Hors ligne : stockage principal.
@@ -419,7 +419,7 @@
     $app.className = "";
     $app.innerHTML = `
       <form class="card login" id="login-form" autocomplete="on">
-        <img class="login-logo" src="logo.svg?v=20261127-2150" alt="Logo Tri sélectif" width="72" height="72">
+        <img class="login-logo" src="logo.svg?v=20261202-1730" alt="Logo Tri sélectif" width="72" height="72">
         <div class="label">Organisation · ${h(CFG.organisation)}</div>
         <h2>Connexion</h2>
         <label class="label" for="login-id">Identifiant</label>
@@ -1378,9 +1378,15 @@
 
   // Fiche "taux de respect du tri" d'une poubelle sur un étage, pour la période choisie.
   let focusData = null;
+  /* Analyse : moment de la journée — "" = matin et après-midi regroupés, "am" = matin, "pm" = après-midi
+     (le matin s'arrête à config.js → heureFinMatin). */
+  const MOMENTS = [["", "Matin + après-midi"], ["am", "☀️ Matin"], ["pm", "🌇 Après-midi"]];
+  const anaRecords = () => baseRecords().filter(r => !S.ana.moment || halfOf(new Date(r.date)) === S.ana.moment);
+  const momentTxt = () => S.ana.moment === "am" ? `Matin (avant ${CFG.heureFinMatin} h)` : S.ana.moment === "pm" ? `Après-midi (à partir de ${CFG.heureFinMatin} h)` : "";
+
   function focusCard(mag, pal, niv, dechet) {
     const F = S.hist;
-    const recs = baseRecords().filter(r => r.magasin === mag.nom && r.palier === pal.nom && r.niveau === niv);
+    const recs = anaRecords().filter(r => r.magasin === mag.nom && r.palier === pal.nom && r.niveau === niv);
     const c = zero(); let n = 0;
     recs.forEach(r => r.items.forEach(i => { if (i.dechet === dechet) { c[i.statut]++; n++; } }));
     const r = rateOf(c);
@@ -1414,7 +1420,7 @@
 
   // Remarques libres ("Autre") : pas de taux ni de graphique, juste le texte, étage par étage.
   function notesByFloor(mags) {
-    const F = S.hist, recs = baseRecords().filter(r => r.autre);
+    const F = S.hist, recs = anaRecords().filter(r => r.autre);
     const cards = mags.flatMap(m => m.paliers.filter(p => !F.pal || p.nom === F.pal).map(p => {
       const rows = p.niveaux.map(n => {
         const list = recs.filter(r => r.magasin === m.nom && r.palier === p.nom && r.niveau === n)
@@ -1438,7 +1444,7 @@
 
   function renderAnalyse() {
     const A = S.ana, F = S.hist;
-    const stats = floorStats(baseRecords());
+    const stats = floorStats(anaRecords());
 
     // --- Étage choisi ---
     A.mag = Math.min(A.mag, CFG.magasins.length - 1);
@@ -1461,12 +1467,12 @@
       </div>`;
     }).join("");
 
-    const malList = baseRecords()
+    const malList = anaRecords()
       .filter(r => r.magasin === mag.nom && r.palier === pal.nom && r.niveau === niv)
       .sort((a, b) => b.date.localeCompare(a.date))
       .flatMap(r => r.items.filter(i => i.statut === "mal").map(i => ({ r, i })))
       .slice(0, 8);
-    const noteList = baseRecords()
+    const noteList = anaRecords()
       .filter(r => (r.autre || nbAutre(r)) && r.magasin === mag.nom && r.palier === pal.nom && r.niveau === niv)
       .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 
@@ -1494,7 +1500,7 @@
       }).join("");
       const allTot = PD.reduce((t, d) => addC(t, palTot[d]), zero());
       return `<section class="card mt">
-        <div class="card-head"><h2 style="font-family:var(--sans);font-size:13px">${h(m.nom)} — ${h(p.nom)}</h2><span class="count">Taux global ${rateTxt(rateOf(allTot))}</span></div>
+        <div class="card-head"><h2 style="font-family:var(--sans);font-size:13px">${h(m.nom === p.nom && (CFG.codesMagasin || {})[m.nom] ? CFG.codesMagasin[m.nom] : m.nom)} — ${h(p.nom)}${S.ana.moment ? ` · ${S.ana.moment === "am" ? "Matin" : "Après-midi"}` : ""}</h2><span class="count">Taux global ${rateTxt(rateOf(allTot))}</span></div>
         <div class="matrix-wrap"><table class="matrix">
           <thead><tr><th>Étage</th>${PD.map(d => `<th>${h(d)}</th>`).join("")}<th>Global</th><th>Contrôles</th></tr></thead>
           <tbody>${rows}</tbody>
@@ -1510,6 +1516,11 @@
         ${can("export") ? `<button class="btn" data-act="anaxlsx">📗 Exporter l'analyse (Excel)</button>` : ""}
       </div>
       ${filterBar()}
+      <div class="row mt">
+        <span class="label">Moment</span>
+        ${MOMENTS.map(([k, l]) => `<button class="pill round ${S.ana.moment === k ? "on" : ""}" data-act="anamoment" data-m="${k}">${l}</button>`).join("")}
+        ${S.ana.moment ? `<span class="hint">${momentTxt()} seulement</span>` : ""}
+      </div>
 
       <div class="label mt2">Étage à analyser</div>
       <div class="row mt filters">
@@ -1589,7 +1600,7 @@
   }
 
   function exportAnalyse() {
-    const stats = floorStats(baseRecords());
+    const stats = floorStats(anaRecords());
     const rows = [["Magasin", "Palier", "Étage", "Contrôles", ...ALL_DECHETS.map(d => d + " (%)"), "Global (%)", "Bien triés", "Mal triés", "Non applicable"]];
     CFG.magasins.filter(m => !S.hist.mag || m.nom === S.hist.mag).forEach(m =>
       m.paliers.filter(p => !S.hist.pal || p.nom === S.hist.pal).forEach(p =>
@@ -1598,7 +1609,8 @@
           const pct = r => (r === null ? "" : Math.round(r * 10) / 10);
           rows.push([m.nom, p.nom, n, s ? s.n : 0, ...ALL_DECHETS.map(d => (dechetsOf(m.nom, p.nom, n).includes(d) ? pct(rateOf(s && s.d[d])) : "")), pct(rateOf(t)), t.bien, t.mal, t.na]);
         })));
-    download(XlsxWriter.build(rows, "Analyse par étage"), `analyse-etages-${stamp()}.xlsx`);
+    const mo = S.ana.moment === "am" ? "matin" : S.ana.moment === "pm" ? "apres-midi" : "";
+    download(XlsxWriter.build(rows, mo ? "Analyse " + (mo === "matin" ? "matin" : "après-midi") : "Analyse par étage"), `analyse-etages-${mo ? mo + "-" : ""}${stamp()}.xlsx`);
   }
 
   /* ---------------- Tableau de bord : évolution hebdomadaire par palier ---------------- */
@@ -2265,6 +2277,7 @@
         if (S.ana.dechet) document.querySelector(".focus").scrollIntoView({ behavior: "smooth", block: "start" });
         break;
       case "anaxlsx": exportAnalyse(); break;
+      case "anamoment": S.ana.moment = el.dataset.m; renderAnalyse(); break;
       case "accedit": renderComptes(el.dataset.id); break;
       case "oaccedit": renderComptesOnline(el.dataset.id); break;
       case "oacccancel": renderComptesOnline(); break;
