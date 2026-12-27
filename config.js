@@ -49,7 +49,7 @@ window.APP_CONFIG = {
         {
           nom: "Provence",
           niveaux: ["Étage 9", "Étage 8", "Étage 7", "Étage 6", "Étage 5", "Étage 4", "Étage 3",
-                    "Étage 2", "Étage 1", "RDC", "Sous-sol 1", "Sous-sol 3"]
+                    "Étage 2", "Étage 1", "RDC", "Sous-sol 3"]
         }
       ]
     },
@@ -71,7 +71,7 @@ window.APP_CONFIG = {
       organisation: "Samsic",   // supervision à part : « Organisation : Samsic »
       paliers: [
         { nom: "Gourmet", niveaux: ["Étage 5 · Pilier 711", "Étage 4 · Pilier 711", "Étage 3 · Pilier 703",
-                                    "Étage 2 · Pilier 703", "Étage 1 · Pilier 703", "Sous-sol 1 · Pilier 703"] }
+                                    "Étage 2 · Pilier 703", "Étage 1 · Pilier 703", "RDC", "Sous-sol 1 · Pilier 703"] }
       ]
     }
   ],
@@ -79,7 +79,6 @@ window.APP_CONFIG = {
   // Poubelles propres à un niveau : REMPLACENT la liste « dechets » pour ce niveau (dans cet ordre).
   // Format : "Magasin|Palier|Niveau": ["Nom de la poubelle", ...]
   dechetsParNiveau: {
-    "Coupole|Provence|Sous-sol 1": ["DIB"],
     "Homme|Homme|Étage 1 SAS · Pilier 815": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "Homme|Homme|Étage 1 SAS · Pilier 803": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "GL5 Gourmet|Gourmet|Étage 5 · Pilier 711": ["Rolls cartons", "DIB", "Papier", "Plastique"],
@@ -87,6 +86,7 @@ window.APP_CONFIG = {
     "GL5 Gourmet|Gourmet|Étage 3 · Pilier 703": ["Rolls cartons", "DIB", "Papier", "Plastique", "Poubelle porcelaine"],
     "GL5 Gourmet|Gourmet|Étage 2 · Pilier 703": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "GL5 Gourmet|Gourmet|Étage 1 · Pilier 703": ["Rolls cartons", "Local DIB"],
+    "GL5 Gourmet|Gourmet|RDC": ["DIB"],
     "GL5 Gourmet|Gourmet|Sous-sol 1 · Pilier 703": ["Rolls cartons", "Plastique"]
   },
 
@@ -100,7 +100,7 @@ window.APP_CONFIG = {
   codesMagasin: { "Coupole": "GL1", "Homme": "GL2", "GL5 Gourmet": "GL5" },
   directeurs: [
     { nom: "LOCATELLI Jean-Luc", magasin: "Homme" },
-    { nom: "Valérie JUSTE", magasin: "Coupole", niveaux: ["Étage 6", "Étage 5", "Étage 4", "Étage 3", "Étage 2"] },
+    { nom: "Valérie JUST", magasin: "Coupole", niveaux: ["Étage 6", "Étage 5", "Étage 4", "Étage 3", "Étage 2"] },
     { nom: "Benjamin FONTENAS", magasin: "Coupole", niveaux: ["Étage 1", "RDC", "Sous-sol 1"] }
   ]
 };

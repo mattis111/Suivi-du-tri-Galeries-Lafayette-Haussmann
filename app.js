@@ -131,7 +131,7 @@
     outbox: store.get("outbox", []),      // contrôles en attente d'envoi (pas de réseau)
     draft: store.get("draft", {}),
     ui: store.get("ui", { mag: 0, pal: 0, niv: {} }),
-    hist: { period: "", mag: "", pal: "", niv: "", agent: "", statut: "", du: "", au: "", q: "", size: 20, page: 0 },
+    hist: { period: "", jours: "", mag: "", pal: "", niv: "", agent: "", statut: "", du: "", au: "", q: "", size: 20, page: 0 },
     sup: { org: "", agent: "", y: new Date().getFullYear(), m: new Date().getMonth() },
     ana: { mag: 0, pal: 0, niv: 0, dechet: "", moment: "" },
     dash: { per: "3m", agent: "", dechet: "" }
@@ -419,7 +419,7 @@
     $app.className = "";
     $app.innerHTML = `
       <form class="card login" id="login-form" autocomplete="on">
-        <img class="login-logo" src="logo.svg?v=20261202-1730" alt="Logo Tri sélectif" width="72" height="72">
+        <img class="login-logo" src="logo.svg?v=20261227-1440" alt="Logo Tri sélectif" width="72" height="72">
         <div class="label">Organisation · ${h(CFG.organisation)}</div>
         <h2>Connexion</h2>
         <label class="label" for="login-id">Identifiant</label>
@@ -882,6 +882,11 @@
   }
   const PERIODS = [["", "Toutes dates"], ["jour", "Aujourd'hui"], ["7j", "7 derniers jours"], ["semaine", "Cette semaine"], ["30j", "30 derniers jours"],
     ["mois", "Ce mois"], ["moisprec", "Mois dernier"], ["3mois", "3 derniers mois"], ["annee", "Cette année"]];
+  /* Jours : "" = tous les jours, "semaine" = du lundi au vendredi, "weekend" = samedi et dimanche */
+  const JOURS_F = [["", "Tous les jours"], ["semaine", "Semaine (lun → ven)"], ["weekend", "Week-end (sam → dim)"]];
+  const jourOk = (d, j) => !j || ((d.getDay() === 0 || d.getDay() === 6) === (j === "weekend"));
+  const joursPills = F => `<div class="row mt"><span class="label">Jours</span>${JOURS_F.map(([k, l]) =>
+    `<button class="pill round ${(F.jours || "") === k ? "on" : ""}" data-act="jours" data-j="${k}">${l}</button>`).join("")}</div>`;
   const periodPills = F => PERIODS.map(([k, l]) => {
     const on = k ? F.period === k : !F.period && !F.du && !F.au;
     return `<button class="pill round ${on ? "on" : ""}" data-act="period" data-p="${k}">${l}</button>`;
@@ -915,6 +920,7 @@
         <span class="label">Période</span>
         ${periodPills(F)}
       </div>
+      ${joursPills(F)}
       <div class="row mt filters">
         <select data-f="mag" aria-label="Magasin">${opt("", "Tous magasins", F.mag)}${CFG.magasins.map(m => opt(m.nom, m.nom, F.mag)).join("")}</select>
         <select data-f="pal" aria-label="Palier">${opt("", "Tous paliers", F.pal)}${palOptions.map(p => opt(p.nom, p.nom, F.pal)).join("")}</select>
@@ -952,6 +958,7 @@
       if (F.agent && r.agent !== F.agent) continue;
       if (F.du && day < F.du) continue;
       if (F.au && day > F.au) continue;
+      if (!jourOk(d, F.jours)) continue;
       if (q) {
         const txt = [r.magasin, r.palier, r.niveau, r.agent, r.autre || "", ...r.items.map(i => i.dechet + " " + (i.commentaire || "") + " " + STATUTS[i.statut].label)].join(" ").toLowerCase();
         if (!txt.includes(q)) continue;
@@ -1156,7 +1163,7 @@
     if (F.du || F.au) semaines = weeksForRange(F.du, F.au).reverse();
     else semaines = lastWeeks(2).reverse();
     if (semaines.length > 26) semaines = semaines.slice(0, 26);
-    const garde = r => (!F.mag || r.magasin === F.mag) && (!F.pal || r.palier === F.pal) && (!F.niv || r.niveau === F.niv) && (!F.agent || r.agent === F.agent);
+    const garde = r => (!F.mag || r.magasin === F.mag) && (!F.pal || r.palier === F.pal) && (!F.niv || r.niveau === F.niv) && (!F.agent || r.agent === F.agent) && jourOk(new Date(r.date), F.jours);
     const blocs = semaines.map(w => {
       const t0 = w.start.getTime(), t1 = w.end.getTime(), parCle = {};
       S.records.forEach(r => {
@@ -1177,7 +1184,7 @@
     // grille : chaque semaine = 2 colonnes (Marque | Nombre d'anomalies) + 1 colonne vide
     const nbLignes = Math.max(...blocs.map(b => b.lignes.length));
     const grille = Array.from({ length: nbLignes + 4 }, () => []);
-    const filtres = [F.mag, F.pal, F.niv, F.agent].filter(Boolean).join(" · ");
+    const filtres = [F.mag, F.pal, F.niv, F.agent, F.jours === "semaine" ? "semaine (lun-ven)" : F.jours === "weekend" ? "week-end" : ""].filter(Boolean).join(" · ");
     const annees = [...new Set(blocs.map(b => b.annee))].sort();
     const plusieursAnnees = annees.length > 1;
     grille[0][0] = { v: "Mal triés par marque — " + annees.join("-") + (filtres ? " — " + filtres : ""), bold: true };
@@ -1280,7 +1287,7 @@
     if (!(await loadAllPhotos(rows, "du PDF"))) return;
     const F = S.hist;
     const crit = [F.du && "du " + F.du.split("-").reverse().join("/"), F.au && "au " + F.au.split("-").reverse().join("/"),
-      F.mag, F.pal, F.niv, F.agent].filter(Boolean).join(" · ") || "Toutes périodes";
+      F.mag, F.pal, F.niv, F.agent, F.jours === "semaine" ? "semaine (lun → ven)" : F.jours === "weekend" ? "week-end (sam → dim)" : ""].filter(Boolean).join(" · ") || "Toutes périodes";
     const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Mal triés ${stamp()}</title>
       <style>
         body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1C2321;margin:24px;font-size:11px}
@@ -1323,7 +1330,7 @@
     return S.records.filter(r => {
       const day = ymd(new Date(r.date));
       return (!F.mag || r.magasin === F.mag) && (!F.pal || r.palier === F.pal) && (!F.agent || r.agent === F.agent)
-        && (!F.du || day >= F.du) && (!F.au || day <= F.au);
+        && (!F.du || day >= F.du) && (!F.au || day <= F.au) && jourOk(new Date(r.date), F.jours);
     });
   }
 
@@ -1350,6 +1357,7 @@
         <span class="label">Période</span>
         ${periodPills(F)}
       </div>
+      ${joursPills(F)}
       <div class="row mt filters">
         <select data-f="mag" aria-label="Magasin">${opt("", "Tous magasins", F.mag)}${CFG.magasins.map(m => opt(m.nom, m.nom, F.mag)).join("")}</select>
         <select data-f="pal" aria-label="Palier">${opt("", "Tous paliers", F.pal)}${palOptions.map(p => opt(p.nom, p.nom, F.pal)).join("")}</select>
@@ -2261,6 +2269,8 @@
         dft.__photos = notePhotosOf(dft).filter((_, n) => n !== +el.dataset.n); saveDraft(); renderControle(); break;
       }
       case "chpw": location.hash = "#/mot-de-passe"; break;
+      case "jours": S.hist.jours = el.dataset.j; S.hist.page = 0;
+        location.hash.includes("analyse") ? renderAnalyse() : renderHistorique(); break;
       case "period": {
         const p = el.dataset.p === S.hist.period ? "" : el.dataset.p;
         S.hist.period = p; [S.hist.du, S.hist.au] = periodRange(p); S.hist.page = 0;
