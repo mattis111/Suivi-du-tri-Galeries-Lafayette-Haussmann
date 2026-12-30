@@ -71,7 +71,7 @@ window.APP_CONFIG = {
       organisation: "Samsic",   // supervision à part : « Organisation : Samsic »
       paliers: [
         { nom: "Gourmet", niveaux: ["Étage 5 · Pilier 711", "Étage 4 · Pilier 711", "Étage 3 · Pilier 703",
-                                    "Étage 2 · Pilier 703", "Étage 1 · Pilier 703", "RDC", "Sous-sol 1 · Pilier 703"] }
+                                    "Étage 2 · Pilier 703", "Étage 1 · Pilier 703", "RDC", "Sous-sol 1 · Pilier 703", "Quai de livraison"] }
       ]
     }
   ],
@@ -87,7 +87,8 @@ window.APP_CONFIG = {
     "GL5 Gourmet|Gourmet|Étage 2 · Pilier 703": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "GL5 Gourmet|Gourmet|Étage 1 · Pilier 703": ["Rolls cartons", "Local DIB"],
     "GL5 Gourmet|Gourmet|RDC": ["DIB"],
-    "GL5 Gourmet|Gourmet|Sous-sol 1 · Pilier 703": ["Rolls cartons", "Plastique"]
+    "GL5 Gourmet|Gourmet|Sous-sol 1 · Pilier 703": ["Rolls cartons", "Plastique"],
+    "GL5 Gourmet|Gourmet|Quai de livraison": ["DIB", "Biodéchets"]
   },
 
   // Heure (0-23) à laquelle le matin se termine et l'après-midi commence,
