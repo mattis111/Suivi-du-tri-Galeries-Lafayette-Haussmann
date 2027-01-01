@@ -86,9 +86,9 @@ window.APP_CONFIG = {
     "GL5 Gourmet|Gourmet|Étage 3 · Pilier 703": ["Rolls cartons", "DIB", "Papier", "Plastique", "Poubelle porcelaine"],
     "GL5 Gourmet|Gourmet|Étage 2 · Pilier 703": ["Rolls cartons", "DIB", "Papier", "Plastique"],
     "GL5 Gourmet|Gourmet|Étage 1 · Pilier 703": ["Rolls cartons", "Local DIB"],
-    "GL5 Gourmet|Gourmet|RDC": ["DIB"],
+    "GL5 Gourmet|Gourmet|RDC": ["DIB", "Biodéchets"],
     "GL5 Gourmet|Gourmet|Sous-sol 1 · Pilier 703": ["Rolls cartons", "Plastique"],
-    "GL5 Gourmet|Gourmet|Quai de livraison": ["DIB", "Biodéchets"]
+    "GL5 Gourmet|Gourmet|Quai de livraison": ["DIB"]
   },
 
   // Heure (0-23) à laquelle le matin se termine et l'après-midi commence,
